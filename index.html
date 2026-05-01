@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="定型文ストック">
+<title>定型文ストック</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; background: #f5f5f7; min-height: 100vh; padding: 16px; padding-bottom: 40px; }
+  h1 { font-size: 20px; font-weight: 700; color: #1c1c1e; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #8e8e93; margin-bottom: 14px; }
+
+  .kousho-box { background: white; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 4px solid #007aff; }
+  .kousho-title { font-size: 13px; font-weight: 700; color: #1c1c1e; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .badge { font-size: 10px; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+  .badge-gray  { background: #f2f2f7; color: #8e8e93; }
+  .badge-blue  { background: #e8f0fe; color: #007aff; }
+  .badge-green { background: #e6f9ed; color: #1a7f37; }
+  .kousho-ta { width: 100%; border: 1.5px solid #e5e5ea; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: inherit; color: #1c1c1e; outline: none; resize: vertical; min-height: 68px; line-height: 1.7; }
+  .kousho-ta:focus { border-color: #007aff; }
+  .kousho-footer { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .kousho-hint { font-size: 11px; color: #8e8e93; flex: 1; }
+  .btn-sm { border: none; border-radius: 10px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .btn-primary { background: #007aff; color: white; }
+  .btn-primary.ok { background: #34c759; }
+  .btn-red-soft { background: #f2f2f7; color: #ff3b30; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { padding: 8px 16px; border-radius: 20px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s; font-family: inherit; }
+  .tab.inactive { background: #e5e5ea; color: #3a3a3c; }
+  .tab[data-cat="all"].active    { background: #636366; color: white; }
+  .tab[data-cat="NCM"].active    { background: #007aff; color: white; }
+  .tab[data-cat="RM"].active     { background: #af52de; color: white; }
+  .tab[data-cat="Byname"].active { background: #ff6b00; color: white; }
+
+  .card { background: white; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .card-title { font-size: 13px; font-weight: 700; color: #1c1c1e; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .tag { font-size: 10px; border-radius: 6px; padding: 2px 8px; font-weight: 600; white-space: nowrap; }
+  .tag-NCM    { background: #e8f0fe; color: #007aff; }
+  .tag-RM     { background: #f3e8ff; color: #af52de; }
+  .tag-Byname { background: #fff0e0; color: #ff6b00; }
+  .card-body { font-size: 12px; color: #3a3a3c; line-height: 1.65; white-space: pre-wrap; max-height: 72px; overflow: hidden; position: relative; }
+  .card-body.expanded { max-height: none; }
+  .fade-cover { position: absolute; bottom: 0; left: 0; right: 0; height: 28px; background: linear-gradient(transparent, white); }
+  .ph-badge { display: inline-block; background: #fff3cd; color: #b45309; border-radius: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+  .ph-badge.k { background: #e8f0fe; color: #007aff; }
+  .btn-row { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+  .btn { padding: 7px 13px; border-radius: 10px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.14s; font-family: inherit; }
+  .btn-copy        { background: #007aff; color: white; flex: 1; min-width: 90px; }
+  .btn-copy.has-ph { background: #ff9500; }
+  .btn-copy.copied { background: #34c759; }
+  .btn-expand      { background: #f2f2f7; color: #007aff; }
+
+  .empty { text-align: center; color: #c7c7cc; font-size: 13px; padding: 36px 0; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+  .modal { background: white; border-radius: 20px 20px 0 0; padding: 20px 18px 40px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-size: 15px; font-weight: 700; color: #1c1c1e; margin-bottom: 2px; }
+  .modal-sub { font-size: 12px; color: #8e8e93; margin-bottom: 14px; }
+  .sec-label { font-size: 11px; font-weight: 700; color: #8e8e93; margin-bottom: 5px; }
+  .kousho-preview-row { background: #f0f6ff; border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #1c1c1e; white-space: pre-wrap; line-height: 1.7; margin-bottom: 4px; }
+  .override-link { font-size: 11px; color: #007aff; cursor: pointer; text-decoration: underline; }
+  .override-area { display: none; margin-top: 6px; }
+  .override-area textarea { width: 100%; border: 1.5px solid #e5e5ea; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; outline: none; resize: vertical; min-height: 56px; }
+  .override-area textarea:focus { border-color: #007aff; }
+  .ph-row { margin-bottom: 10px; }
+  .ph-label { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 4px; }
+  .ph-input { width: 100%; border: 1.5px solid #e5e5ea; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; color: #1c1c1e; outline: none; resize: vertical; min-height: 42px; }
+  .ph-input:focus { border-color: #007aff; }
+  .preview-label { font-size: 11px; font-weight: 600; color: #8e8e93; margin: 12px 0 4px; }
+  .preview-box { background: #f2f2f7; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #3a3a3c; white-space: pre-wrap; line-height: 1.7; max-height: 200px; overflow-y: auto; }
+  .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-modal-copy { background: #007aff; color: white; flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; }
+  .btn-modal-copy.copied { background: #34c759; }
+  .btn-modal-cancel { background: #f2f2f7; color: #3a3a3c; padding: 13px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: white; padding: 10px 22px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<h1>📋 定型文ストック</h1>
+<p class="subtitle">候補日を入力しておけば全テンプレに自動反映</p>
+
+<!-- 候補日ボックス -->
+<div class="kousho-box">
+  <div class="kousho-title">📅 候補日ボックス <span class="badge badge-gray" id="kousho-badge">未設定</span></div>
+  <textarea class="kousho-ta" id="kousho-input" placeholder="例：&#10;5/7(木)10:30-17:00&#10;5/8(金)10:30-18:00" oninput="onKoushoInput()"></textarea>
+  <div class="kousho-footer">
+    <div class="kousho-hint">@候補日 に自動で入ります</div>
+    <button class="btn-sm btn-red-soft" onclick="clearKousho()">クリア</button>
+    <button class="btn-sm btn-primary" id="btn-kousho-set" onclick="setKousho()">セット</button>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tabs">
+  <button class="tab active" data-cat="all"    onclick="setTab('all')">すべて</button>
+  <button class="tab inactive" data-cat="NCM"    onclick="setTab('NCM')">NCM</button>
+  <button class="tab inactive" data-cat="RM"     onclick="setTab('RM')">RM</button>
+  <button class="tab inactive" data-cat="Byname" onclick="setTab('Byname')">Byname</button>
+</div>
+
+<div id="cards"></div>
+
+<!-- モーダル -->
+<div class="modal-bg" id="modal" style="display:none">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub">入力するとプレビューに反映されます</div>
+    <div id="modal-kousho-section" style="display:none">
+      <div style="margin-bottom:12px">
+        <div class="sec-label">📅 候補日</div>
+        <div class="kousho-preview-row" id="modal-kousho-preview"></div>
+        <div class="override-link" onclick="toggleOverride()">▼ このテンプレだけ別の候補日を使う</div>
+        <div class="override-area" id="override-area">
+          <textarea id="override-input" placeholder="別の候補日を入力..." oninput="updatePreview()"></textarea>
+        </div>
+      </div>
+    </div>
+    <div id="ph-inputs"></div>
+    <div class="preview-label">📄 プレビュー</div>
+    <div class="preview-box" id="preview-box"></div>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-modal-copy" id="modal-copy-btn" onclick="copyFromModal()">📋 コピーする</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const items = [
+  {id:'1', cat:'NCM', title:'確定連絡', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材リクルーターの佐々木です。\n\n日程\n上席よりマーケット情報共有のお電話いたします。\n\n中長期的なお付き合いを前提に、\nまずはご挨拶かねて各社採用ニーズやコンサル人材の転職事例・年収水準などカジュアルに情報交換のお時間をいただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n佐々木'},
+  {id:'2', cat:'NCM', title:'日程調整', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材リクルーターの佐々木です。\n\n弊社はコンサル人材のキャリアサポートを中心に活動しております。\n他社コンサルはもちろん、ファンドやスタートアップなどのキャリアシフト案件も多く抱えております。\n\nぜひ中長期的なお付き合いを前提に、\nまずはご挨拶かねて各社採用ニーズやコンサル人材の転職事例・年収水準など\nカジュアルに情報交換のお時間をいただけますと幸いです。\n※転職の意思は問いません。\n\n下記日程にて20-30分ほどご都合のよろしいお時間ございますでしょうか。\n\n@候補日\n方法：お電話\n\nどうぞよろしくお願いいたします。\n佐々木'},
+  {id:'3', cat:'NCM', title:'リマインド', body:'○○様\n\nお世話になっております。コンサル人材専門リクルーター佐々木です。\n\n本日〇-〇にて\n上席より情報共有のお電話いたします。\n\nもしスケジュール変更などございましたらご連絡いただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n佐々木'},
+  {id:'4', cat:'Byname', title:'Byname メッセージ', body:'@氏名 様\n\nバイネーム案件を中心にサーチ型で活動しておりますヘッドハンターの佐々木と申します。\n\n今回、Big4ファームのパートナー様より@氏名 様ご指名でアプローチ依頼を受け、ご連絡させて頂きました。\n領域のポジションでのお声かけとなります。\n※過去に@氏名 さまと同僚だった方からの名前挙げです。\n\n弊社上席より詳細をお伝えしたく、弊社のご挨拶含め来週以降お電話のお時間いただけますでしょうか？\n※お電話、約20-30分\n\n@候補日\n\n現在はご興味がないとのことでしたら、ご遠慮なくご返信ください。\nよろしくお願いします。\n佐々木'},
+  {id:'5', cat:'Byname', title:'Byname追いメッセージ', body:'@氏名 様\n\n度々のご連絡失礼致します。\nお忙しいところ恐縮ですが、本件いかがでしょうか。\n先方よりご確認が入りましたので、念のためご連絡させていただきます。\n先方の想いもございますため、ご興味ない場合でもご回答頂けますと大変助かります。'},
+  {id:'6', cat:'Byname', title:'名前上げの詳細についての回答', body:'ご返信ありがとうございます。\n名前挙げの方については、先方の引き抜き規定の抵触懸念から、テキストでのお伝えが難しく大変申し訳ございません。\n詳細について、お電話にてお伝えさせて頂ければ幸いです。\nまた、ご連絡先につきましては、弊社独自のリサーチ部隊がございまして、弊社側でリサーチの上ご連絡させていただきました。\nこちらにつきましてもお電話の際に改めてご説明させていただきます。\nよろしければ、来週下記にてご都合いかがでしょうか。\n\n@候補日\n\n現状タイミングでないとのことでしたらご遠慮なくご連絡ください。\n先方へ辞退の旨お伝えできればと思います。'},
+  {id:'7', cat:'RM', title:'Priority1,2', body:'@氏名様\n\nお世話になっております。ネイバーズワンの佐々木です。\n\n〇月頃、弊社深松と情報交換のお時間をいただきありがとうございました。\nお約束通り、〇月になりましたのでフォローアップのご連絡をさせていただきました。\n\nご近況のキャッチアップを兼ねて最新のマーケット情報についても共有させていただきたく、お電話もしくはオンラインにて15-20分程度お時間いかがでしょうか。\n\n@候補日\n\nご希望の方法：お電話orオンライン\n\nもし現在ご多忙のようでしたら少し時期を改めますので、ご遠慮なくお申し付けくださいませ。\nどうぞよろしくお願いします。\n佐々木'},
+  {id:'8', cat:'RM', title:'Priority3', body:'@氏名様\n\nお世話になっております。ネイバーズワン佐々木です。\n以前、弊社深松と情報交換のお時間いただきありがとうございました。\n\n前回の会話より少し間が空きましたが、\nご状況の変化や転職マーケット情報へのご興味・温度感など変化ございますでしょうか？\n\nもし何かございましたら、各社の最新の採用動向やコンサル人材の転職事例などのアップデートもございますのでキャッチアップのお時間いただければと思いご連絡いたしました。\n\n特に変化なく順調とのことでしたら、また時期改めますのでその際もご遠慮なくお申し付けくださいませ。\n\nお手すきの際ご返信いただけますと幸いです。\nどうぞよろしくお願いいたします。\n佐々木'}
+];
+
+let koushoValue = '';
+let currentTab = 'all', expandedIds = new Set(), modalItemId = null, overrideVisible = false;
+
+function onKoushoInput() {
+  const v = document.getElementById('kousho-input').value.trim();
+  const b = document.getElementById('kousho-badge');
+  if (!v) { b.textContent='未設定'; b.className='badge badge-gray'; }
+  else if (v !== koushoValue) { b.textContent='未保存'; b.className='badge badge-blue'; }
+}
+function setKousho() {
+  koushoValue = document.getElementById('kousho-input').value.trim();
+  updateKoushoBadge();
+  const btn = document.getElementById('btn-kousho-set');
+  btn.textContent='✅ セット完了'; btn.classList.add('ok');
+  setTimeout(()=>{ btn.textContent='セット'; btn.classList.remove('ok'); }, 1800);
+  showToast('候補日をセットしました！'); render();
+}
+function clearKousho() {
+  koushoValue=''; document.getElementById('kousho-input').value='';
+  updateKoushoBadge(); render(); showToast('クリアしました');
+}
+function updateKoushoBadge() {
+  const b = document.getElementById('kousho-badge');
+  if (koushoValue) { const n=koushoValue.split('\n').filter(l=>l.trim()).length; b.textContent=`${n}日分セット済み`; b.className='badge badge-green'; }
+  else { b.textContent='未設定'; b.className='badge badge-gray'; }
+}
+
+function extractPH(body){ const seen=new Set(),out=[]; for(const m of body.matchAll(/@([\w\u3040-\u30ff\u4e00-\u9fff]+)/g)) if(!seen.has(m[1])){ seen.add(m[1]); out.push(m[1]); } return out; }
+function hasKoushoPH(body){ return /@候補日/.test(body); }
+function otherPHs(body){ return extractPH(body).filter(p=>p!=='候補日'); }
+
+function setTab(t) {
+  currentTab=t;
+  document.querySelectorAll('.tab').forEach(el=>{ el.className='tab '+(el.dataset.cat===t?'active':'inactive'); });
+  render();
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderBody(body){
+  return esc(body).replace(/@([\w\u3040-\u30ff\u4e00-\u9fff]+)/g,(_,p)=>{
+    if(p==='候補日') return `<span class="ph-badge k">@候補日</span>`;
+    return `<span class="ph-badge">@${p}</span>`;
+  });
+}
+
+function render(){
+  const list = currentTab==='all' ? items : items.filter(i=>i.cat===currentTab);
+  const c = document.getElementById('cards');
+  if(!list.length){ c.innerHTML='<div class="empty">定型文がありません</div>'; return; }
+  c.innerHTML = list.map(item=>{
+    const exp = expandedIds.has(item.id);
+    const hasK = hasKoushoPH(item.body), others = otherPHs(item.body);
+    const needsModal = others.length>0 || (hasK && !koushoValue);
+    let bl,bc,ba;
+    if(!hasK && !others.length){ bl='📋 コピー'; bc='btn btn-copy'; ba=`directCopy('${item.id}')`; }
+    else if(needsModal){ bl='✏️ 入力してコピー'; bc='btn btn-copy has-ph'; ba=`openModal('${item.id}')`; }
+    else { bl='📋 候補日込みでコピー'; bc='btn btn-copy'; ba=`directCopyK('${item.id}')`; }
+    return `<div class="card">
+      <div class="card-title"><span>${esc(item.title)}</span><span class="tag tag-${item.cat}">${item.cat}</span></div>
+      <div class="card-body ${exp?'expanded':''}">${renderBody(item.body)}${!exp?'<div class="fade-cover"></div>':''}</div>
+      <div class="btn-row">
+        <button class="${bc}" id="copybtn-${item.id}" onclick="${ba}">${bl}</button>
+        <button class="btn btn-expand" onclick="toggleExp('${item.id}')">${exp?'▲':'▼'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleExp(id){ expandedIds.has(id)?expandedIds.delete(id):expandedIds.add(id); render(); }
+function applyAll(body,k,vals){
+  let r=body.split('@候補日').join(k||'@候補日');
+  Object.entries(vals).forEach(([ph,v])=>{ r=r.split('@'+ph).join(v||('@'+ph)); });
+  return r;
+}
+function directCopy(id){ const item=items.find(i=>i.id===id); if(!item)return; doCopy(item.body,()=>flash(id,'📋 コピー')); }
+function directCopyK(id){ const item=items.find(i=>i.id===id); if(!item)return; doCopy(applyAll(item.body,koushoValue,{}),()=>flash(id,'📋 候補日込みでコピー')); }
+function flash(id,orig){
+  const btn=document.getElementById('copybtn-'+id);
+  if(btn){btn.textContent='✅ コピー完了';btn.classList.add('copied');setTimeout(()=>{btn.textContent=orig;btn.classList.remove('copied');},2200);}
+  showToast('コピーしました！');
+}
+function openModal(id){
+  const item=items.find(i=>i.id===id); if(!item)return;
+  modalItemId=id; overrideVisible=false;
+  document.getElementById('modal-title').textContent=item.title;
+  document.getElementById('modal-copy-btn').textContent='📋 コピーする';
+  document.getElementById('modal-copy-btn').classList.remove('copied');
+  const hasK=hasKoushoPH(item.body);
+  const ks=document.getElementById('modal-kousho-section');
+  if(hasK){
+    ks.style.display='block';
+    document.getElementById('modal-kousho-preview').textContent=koushoValue||'（未設定 → 候補日ボックスに入力してください）';
+    document.getElementById('override-area').style.display='none';
+    document.getElementById('override-input').value='';
+  } else ks.style.display='none';
+  document.getElementById('ph-inputs').innerHTML=otherPHs(item.body).map(ph=>`
+    <div class="ph-row"><div class="ph-label">@${ph}</div>
+    <textarea class="ph-input" id="ph-${ph}" placeholder="${ph.includes('氏名')?'例：山田 太郎':ph+'を入力'}" oninput="updatePreview()"></textarea></div>`).join('');
+  updatePreview();
+  document.getElementById('modal').style.display='flex';
+  setTimeout(()=>{ const f=document.querySelector('.ph-input'); if(f)f.focus(); },80);
+}
+function toggleOverride(){ overrideVisible=!overrideVisible; document.getElementById('override-area').style.display=overrideVisible?'block':'none'; updatePreview(); }
+function getEffK(){ if(overrideVisible){ const v=document.getElementById('override-input').value.trim(); if(v)return v; } return koushoValue; }
+function getOtherVals(){
+  const item=items.find(i=>i.id===modalItemId); if(!item)return{};
+  const vals={};
+  otherPHs(item.body).forEach(ph=>{ const el=document.getElementById('ph-'+ph); vals[ph]=el?el.value:''; });
+  return vals;
+}
+function updatePreview(){ const item=items.find(i=>i.id===modalItemId); if(!item)return; document.getElementById('preview-box').textContent=applyAll(item.body,getEffK(),getOtherVals()); }
+function copyFromModal(){
+  const item=items.find(i=>i.id===modalItemId); if(!item)return;
+  doCopy(applyAll(item.body,getEffK(),getOtherVals()),()=>{
+    const btn=document.getElementById('modal-copy-btn');
+    btn.textContent='✅ コピーしました！'; btn.classList.add('copied');
+    showToast('コピーしました！'); setTimeout(()=>closeModal(),1400);
+  });
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; modalItemId=null; overrideVisible=false; }
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target===document.getElementById('modal'))closeModal(); });
+function doCopy(text,cb){
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(cb).catch(()=>fb(text,cb));
+  else fb(text,cb);
+}
+function fb(text,cb){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{document.execCommand('copy');cb();}catch(e){showToast('コピーできませんでした');}
+  document.body.removeChild(ta);
+}
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+render();
+</script>
+</body>
+</html>
