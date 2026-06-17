@@ -12,7 +12,6 @@
   body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; background: #f5f5f7; min-height: 100vh; padding: 16px; padding-bottom: 40px; }
   h1 { font-size: 20px; font-weight: 700; color: #1c1c1e; margin-bottom: 4px; }
   .subtitle { font-size: 12px; color: #8e8e93; margin-bottom: 14px; }
-
   .kousho-box { background: white; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 4px solid #007aff; }
   .kousho-title { font-size: 13px; font-weight: 700; color: #1c1c1e; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   .badge { font-size: 10px; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
@@ -27,21 +26,17 @@
   .btn-primary { background: #007aff; color: white; }
   .btn-primary.ok { background: #34c759; }
   .btn-red-soft { background: #f2f2f7; color: #ff3b30; }
-
   .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
   .tab { padding: 8px 16px; border-radius: 20px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s; font-family: inherit; }
   .tab.inactive { background: #e5e5ea; color: #3a3a3c; }
-  .tab[data-cat="all"].active    { background: #636366; color: white; }
-  .tab[data-cat="NCM"].active    { background: #007aff; color: white; }
-  .tab[data-cat="RM"].active     { background: #af52de; color: white; }
-  .tab[data-cat="Byname"].active { background: #ff6b00; color: white; }
-
+  .tab[data-cat="all"].active { background: #636366; color: white; }
+  .tab[data-cat="NCM"].active { background: #007aff; color: white; }
+  .tab[data-cat="RM"].active  { background: #af52de; color: white; }
   .card { background: white; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
   .card-title { font-size: 13px; font-weight: 700; color: #1c1c1e; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .tag { font-size: 10px; border-radius: 6px; padding: 2px 8px; font-weight: 600; white-space: nowrap; }
-  .tag-NCM    { background: #e8f0fe; color: #007aff; }
-  .tag-RM     { background: #f3e8ff; color: #af52de; }
-  .tag-Byname { background: #fff0e0; color: #ff6b00; }
+  .tag-NCM { background: #e8f0fe; color: #007aff; }
+  .tag-RM  { background: #f3e8ff; color: #af52de; }
   .card-body { font-size: 12px; color: #3a3a3c; line-height: 1.65; white-space: pre-wrap; max-height: 72px; overflow: hidden; position: relative; }
   .card-body.expanded { max-height: none; }
   .fade-cover { position: absolute; bottom: 0; left: 0; right: 0; height: 28px; background: linear-gradient(transparent, white); }
@@ -53,9 +48,7 @@
   .btn-copy.has-ph { background: #ff9500; }
   .btn-copy.copied { background: #34c759; }
   .btn-expand      { background: #f2f2f7; color: #007aff; }
-
   .empty { text-align: center; color: #c7c7cc; font-size: 13px; padding: 36px 0; }
-
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
   .modal { background: white; border-radius: 20px 20px 0 0; padding: 20px 18px 40px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
   .modal-title { font-size: 15px; font-weight: 700; color: #1c1c1e; margin-bottom: 2px; }
@@ -76,7 +69,6 @@
   .btn-modal-copy { background: #007aff; color: white; flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; }
   .btn-modal-copy.copied { background: #34c759; }
   .btn-modal-cancel { background: #f2f2f7; color: #3a3a3c; padding: 13px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
-
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: white; padding: 10px 22px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
   .toast.show { opacity: 1; }
 </style>
@@ -86,7 +78,6 @@
 <h1>📋 定型文ストック</h1>
 <p class="subtitle">候補日を入力しておけば全テンプレに自動反映</p>
 
-<!-- 候補日ボックス -->
 <div class="kousho-box">
   <div class="kousho-title">📅 候補日ボックス <span class="badge badge-gray" id="kousho-badge">未設定</span></div>
   <textarea class="kousho-ta" id="kousho-input" placeholder="例：&#10;5/7(木)10:30-17:00&#10;5/8(金)10:30-18:00" oninput="onKoushoInput()"></textarea>
@@ -97,17 +88,14 @@
   </div>
 </div>
 
-<!-- タブ -->
 <div class="tabs">
-  <button class="tab active" data-cat="all"    onclick="setTab('all')">すべて</button>
-  <button class="tab inactive" data-cat="NCM"    onclick="setTab('NCM')">NCM</button>
-  <button class="tab inactive" data-cat="RM"     onclick="setTab('RM')">RM</button>
-  <button class="tab inactive" data-cat="Byname" onclick="setTab('Byname')">Byname</button>
+  <button class="tab active" data-cat="all" onclick="setTab('all')">すべて</button>
+  <button class="tab inactive" data-cat="NCM" onclick="setTab('NCM')">NCM</button>
+  <button class="tab inactive" data-cat="RM"  onclick="setTab('RM')">RM</button>
 </div>
 
 <div id="cards"></div>
 
-<!-- モーダル -->
 <div class="modal-bg" id="modal" style="display:none">
   <div class="modal">
     <div class="modal-title" id="modal-title"></div>
@@ -136,14 +124,15 @@
 
 <script>
 const items = [
-  {id:'1', cat:'NCM', title:'確定連絡', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材リクルーターの佐々木です。\n\n日程\n上席よりマーケット情報共有のお電話いたします。\n\n中長期的なお付き合いを前提に、\nまずはご挨拶かねて各社採用ニーズやコンサル人材の転職事例・年収水準などカジュアルに情報交換のお時間をいただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n佐々木'},
-  {id:'2', cat:'NCM', title:'日程調整', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材リクルーターの佐々木です。\n\n弊社はコンサル人材のキャリアサポートを中心に活動しております。\n他社コンサルはもちろん、ファンドやスタートアップなどのキャリアシフト案件も多く抱えております。\n\nぜひ中長期的なお付き合いを前提に、\nまずはご挨拶かねて各社採用ニーズやコンサル人材の転職事例・年収水準など\nカジュアルに情報交換のお時間をいただけますと幸いです。\n※転職の意思は問いません。\n\n下記日程にて20-30分ほどご都合のよろしいお時間ございますでしょうか。\n\n@候補日\n方法：お電話\n\nどうぞよろしくお願いいたします。\n佐々木'},
-  {id:'3', cat:'NCM', title:'リマインド', body:'○○様\n\nお世話になっております。コンサル人材専門リクルーター佐々木です。\n\n本日〇-〇にて\n上席より情報共有のお電話いたします。\n\nもしスケジュール変更などございましたらご連絡いただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n佐々木'},
-  {id:'4', cat:'Byname', title:'Byname メッセージ', body:'@氏名 様\n\nバイネーム案件を中心にサーチ型で活動しておりますヘッドハンターの佐々木と申します。\n\n今回、Big4ファームのパートナー様より@氏名 様ご指名でアプローチ依頼を受け、ご連絡させて頂きました。\n領域のポジションでのお声かけとなります。\n※過去に@氏名 さまと同僚だった方からの名前挙げです。\n\n弊社上席より詳細をお伝えしたく、弊社のご挨拶含め来週以降お電話のお時間いただけますでしょうか？\n※お電話、約20-30分\n\n@候補日\n\n現在はご興味がないとのことでしたら、ご遠慮なくご返信ください。\nよろしくお願いします。\n佐々木'},
-  {id:'5', cat:'Byname', title:'Byname追いメッセージ', body:'@氏名 様\n\n度々のご連絡失礼致します。\nお忙しいところ恐縮ですが、本件いかがでしょうか。\n先方よりご確認が入りましたので、念のためご連絡させていただきます。\n先方の想いもございますため、ご興味ない場合でもご回答頂けますと大変助かります。'},
-  {id:'6', cat:'Byname', title:'名前上げの詳細についての回答', body:'ご返信ありがとうございます。\n名前挙げの方については、先方の引き抜き規定の抵触懸念から、テキストでのお伝えが難しく大変申し訳ございません。\n詳細について、お電話にてお伝えさせて頂ければ幸いです。\nまた、ご連絡先につきましては、弊社独自のリサーチ部隊がございまして、弊社側でリサーチの上ご連絡させていただきました。\nこちらにつきましてもお電話の際に改めてご説明させていただきます。\nよろしければ、来週下記にてご都合いかがでしょうか。\n\n@候補日\n\n現状タイミングでないとのことでしたらご遠慮なくご連絡ください。\n先方へ辞退の旨お伝えできればと思います。'},
-  {id:'7', cat:'RM', title:'Priority1,2', body:'@氏名様\n\nお世話になっております。ネイバーズワンの佐々木です。\n\n〇月頃、弊社深松と情報交換のお時間をいただきありがとうございました。\nお約束通り、〇月になりましたのでフォローアップのご連絡をさせていただきました。\n\nご近況のキャッチアップを兼ねて最新のマーケット情報についても共有させていただきたく、お電話もしくはオンラインにて15-20分程度お時間いかがでしょうか。\n\n@候補日\n\nご希望の方法：お電話orオンライン\n\nもし現在ご多忙のようでしたら少し時期を改めますので、ご遠慮なくお申し付けくださいませ。\nどうぞよろしくお願いします。\n佐々木'},
-  {id:'8', cat:'RM', title:'Priority3', body:'@氏名様\n\nお世話になっております。ネイバーズワン佐々木です。\n以前、弊社深松と情報交換のお時間いただきありがとうございました。\n\n前回の会話より少し間が空きましたが、\nご状況の変化や転職マーケット情報へのご興味・温度感など変化ございますでしょうか？\n\nもし何かございましたら、各社の最新の採用動向やコンサル人材の転職事例などのアップデートもございますのでキャッチアップのお時間いただければと思いご連絡いたしました。\n\n特に変化なく順調とのことでしたら、また時期改めますのでその際もご遠慮なくお申し付けくださいませ。\n\nお手すきの際ご返信いただけますと幸いです。\nどうぞよろしくお願いいたします。\n佐々木'}
+  {id:'1', cat:'NCM', title:'確定連絡', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材専門に活動する転職エージェントの白石です。\n下記日程にて、担当リクルーターよりお電話いたします。\n\n「日程」\n\n中長期的なお付き合いを前提に、\nまずはご挨拶かねて各社採用ニーズやコンサル人材の転職事例・年収水準などカジュアルに情報交換のお時間をいただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n白石'},
+  {id:'2', cat:'NCM', title:'日程調整', body:'○○様\n\n先ほどはお電話にてありがとうございました。\nコンサル人材専門に活動する転職エージェントの白石です。\n\n弊社、コンサル人材のキャリアサポートを中心に活動しております。\n中長期的なお付き合いを前提に、\n各社採用ニーズやコンサル人材の転職事例・年収水準など\nカジュアルに情報交換のお時間をいただけますと幸いです。\n※転職の意思は問いません。\n\n下記日程にて20-30分ほどご都合のよろしいお時間ございますでしょうか。\n\n@候補日\n方法：お電話 or オンライン\n\nコンサル業界はもちろん、ファンドやスタートアップなどのキャリアシフト案件も多く抱えております。\n\nどうぞよろしくお願いいたします。\n白石'},
+  {id:'3', cat:'NCM', title:'リマインド', body:'○○様\n\nお世話になっております。\n転職エージェントの白石です。\n\n予定通り、本日〇-〇にてお電話させていただきます。\n\nもしスケジュール変更などございましたらご連絡いただけますと幸いです。\n白石'},
+  {id:'4', cat:'NCM', title:'お礼SMS', body:'〇様\n\nお世話になっております。\n人材紹介会社ネイバーズワンの白石です。\n\n先ほどはお忙しい中、深松と会話いただきありがとうございました。\nまた〇月ころにご状況お伺いできますと幸いです。\n\n別途メールにてご連絡いたしますので、そちらもご確認いただけますと幸いです。\n引き続きよろしくお願いいたします。'},
+  {id:'5', cat:'NCM', title:'リスケ', body:'〇〇様\n\nお世話になっております。\n転職エージェントの白石です。\n\n先ほど上席よりお電話いたしましたが、ご都合いかがでしょうか。\nお忙しいかと存じますのでまた改めてお時間いただけますと幸いです。\n\nどうぞよろしくお願いいたします。\n白石'},
+  {id:'6', cat:'NCM', title:'リスケ再メッセージ', body:'〇〇様\n先ほどお電話いたしましたが、お忙しいようでしたので再度メッセージ失礼いたします。\n上記件ですがいかがでしょうか。\n念のため候補日記載いたしますのでお手すきの際ご確認お願いいたします。\n\n@候補日\n\nもし直近ご多忙でしたら、時期改めますのでご遠慮なくお申し付けくださいませ。\nどうぞよろしくお願いいたします。\n白石'},
+  {id:'7', cat:'RM', title:'確定連絡', body:'○○様\n\n先ほどはお電話にてありがとうございました。\n転職エージェント、ネイバーズワンの白石です。\n下記日程にて、深松よりお電話いたします。\n\n日程\n※お電話、約15-20分\n\nどうぞよろしくお願いいたします。\n白石'},
+  {id:'8', cat:'RM', title:'Priority1,2', body:'@氏名 様\n\nお世話になっております。ネイバーズワンの白石です。\n\n〇月頃、弊社深松と情報交換のお時間をいただきありがとうございました。\nお約束通り、〇月になりましたのでフォローアップのご連絡をさせていただきました。\n\nご近況のキャッチアップを兼ねて最新のマーケット情報についても共有させていただきたく、お電話もしくはオンラインにて15-20分程度お時間いかがでしょうか。\n\n@候補日\n\nご希望の方法：お電話orオンライン\n\nもし現在ご多忙のようでしたら少し時期を改めますので、ご遠慮なくお申し付けくださいませ。\nどうぞよろしくお願いします。\n白石'},
+  {id:'9', cat:'RM', title:'Priority3', body:'@氏名 様\n\nお世話になっております。ネイバーズワン白石です。\n以前、弊社深松と情報交換のお時間いただきありがとうございました。\n\n前回の会話より少し間が空きましたが、\nご状況の変化や転職マーケット情報へのご興味・温度感など変化ございますでしょうか？\n\nもし何かございましたら、各社の最新の採用動向やコンサル人材の転職事例などのアップデートもございますのでキャッチアップのお時間いただければと思いご連絡いたしました。\n\n特に変化なく順調とのことでしたら、また時期改めますのでその際もご遠慮なくお申し付けくださいませ。\n\nお手すきの際ご返信いただけますと幸いです。\nどうぞよろしくお願いいたします。\n白石'}
 ];
 
 let koushoValue = '';
@@ -172,17 +161,14 @@ function updateKoushoBadge() {
   if (koushoValue) { const n=koushoValue.split('\n').filter(l=>l.trim()).length; b.textContent=`${n}日分セット済み`; b.className='badge badge-green'; }
   else { b.textContent='未設定'; b.className='badge badge-gray'; }
 }
-
 function extractPH(body){ const seen=new Set(),out=[]; for(const m of body.matchAll(/@([\w\u3040-\u30ff\u4e00-\u9fff]+)/g)) if(!seen.has(m[1])){ seen.add(m[1]); out.push(m[1]); } return out; }
 function hasKoushoPH(body){ return /@候補日/.test(body); }
 function otherPHs(body){ return extractPH(body).filter(p=>p!=='候補日'); }
-
 function setTab(t) {
   currentTab=t;
   document.querySelectorAll('.tab').forEach(el=>{ el.className='tab '+(el.dataset.cat===t?'active':'inactive'); });
   render();
 }
-
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function renderBody(body){
   return esc(body).replace(/@([\w\u3040-\u30ff\u4e00-\u9fff]+)/g,(_,p)=>{
@@ -190,7 +176,6 @@ function renderBody(body){
     return `<span class="ph-badge">@${p}</span>`;
   });
 }
-
 function render(){
   const list = currentTab==='all' ? items : items.filter(i=>i.cat===currentTab);
   const c = document.getElementById('cards');
@@ -213,7 +198,6 @@ function render(){
     </div>`;
   }).join('');
 }
-
 function toggleExp(id){ expandedIds.has(id)?expandedIds.delete(id):expandedIds.add(id); render(); }
 function applyAll(body,k,vals){
   let r=body.split('@候補日').join(k||'@候補日');
